@@ -18,7 +18,7 @@ function Gauge({p, col}) {
     <text x="42" y="47" textAnchor="middle" fill="currentColor" fontSize="15" fontWeight="700">{Math.round(p * 100)}%</text></svg>
 }
 
-export default function Garage({D, car, setCar, reload, stage, onService, onQuick}) {
+export default function Garage({D, car, setCar, reload, stage, onService, onQuick, active}) {
   const [xr, setXr] = useState(0), [pick, setPick] = useState(null), [site, setSite] = useState(null), [form, setForm] = useState(null), [insp, setInsp] = useState(null)
   const [panel, setPanel] = useState(null), [menu, setMenu] = useState(false), [lk, setLk] = useState(null)
   const [cm, setCm] = useState(() => { try { return localStorage.getItem('tgarage.cm') || 'zona' } catch { return 'zona' } })
@@ -62,6 +62,7 @@ export default function Garage({D, car, setCar, reload, stage, onService, onQuic
     c.sort((a, b) => a.ts - b.ts); return c[0] || null
   })()
   const when = ts => { const d = Math.ceil((ts - Date.now()) / 864e5); return d < 0 ? 'scadent' : d < 60 ? `în ${d} zile` : `în ${durata(Math.round(d / 30.4))}` }
+  const short = n => (n >= 10000 ? `${(n / 1000).toFixed(1).replace('.', ',')}k` : Math.round(n).toLocaleString('ro-RO')) + ' RON'
   const ev = car && car.powertrain === 'Electric'
   const tgl = k => setPanel(p => p === k ? null : k)
   return <>
@@ -70,7 +71,7 @@ export default function Garage({D, car, setCar, reload, stage, onService, onQuic
       <button className="g" aria-label="Meniu mașină" onClick={() => setMenu(true)} style={{minWidth: 48}}>⋯</button>
     </div>
     {car ? <>
-      <div className="card cv" style={{position: 'relative'}}><Suspense fallback={<div className="shimmer"/>}><Car3D car={car} look={look} parts={view} xray={xr / 100} focus={site ? site.pos : null} onPick={onSite} onMiss={clear} stage={stage}/></Suspense>
+      <div className="card cv" style={{position: 'relative'}}><Suspense fallback={<div className="shimmer"/>}><Car3D car={car} look={look} parts={view} xray={xr / 100} focus={site ? site.pos : null} onPick={onSite} onMiss={clear} stage={stage} active={active}/></Suspense>
         {site && site.parts.length > 1 && !insp && <div className="picker"><div className="row" style={{marginBottom: 8}}><b>{site.name} · {site.parts.length} piese</b><button className="g sm" aria-label="Închide" onClick={clear}>✕</button></div>
           <div className="pk">{[...site.parts].sort((a, b) => a.pct - b.pct).map(p => <button key={p.id} className={pick && pick.id === p.id ? 'sm' : 'g sm'} onClick={() => setPick(p)}><b style={{color: p.col}}>●</b> {p.name} {Math.round(p.pct * 100)}%</button>)}</div></div>}</div>
       {!insp && <>
@@ -84,9 +85,9 @@ export default function Garage({D, car, setCar, reload, stage, onService, onQuic
           <div style={{display: 'flex', flexWrap: 'wrap', gap: '6px 12px', marginTop: 8}}>{(cm === 'zona' ? [...new Map(sites.map(s => [s.zoneName, s.zoneColor])).entries()] : [['Bună', '#10b981'], ['Atenție', '#f59e0b'], ['Urgent', '#ef4444']]).map(([n, c]) => <small key={n} className="mu"><b style={{color: c}}>●</b> {n}</small>)}</div>
           {cm === 'zona' && <small className="mu" style={{display: 'block', marginTop: 6}}>Culoarea centrală arată zona, iar inelul care pulsează arată starea piesei.</small>}</div>}
         <div className="grid3" style={{marginTop: 4}}>
-          <div className="card stat"><div className="v">{parts.length}</div><small className="mu">piese urmărite</small></div>
+          <div className="card stat"><div className="v">{parts.length}</div><small className="mu">piese</small></div>
           <div className="card stat"><div className="v" style={{fontSize: 15}}>{nextDue ? nextDue.n : '—'}</div><small className="mu">{nextDue ? when(nextDue.ts) : 'nicio scadență'}</small></div>
-          <div className="card stat"><div className="v">{ron(spent12)}</div><small className="mu">cheltuit în 12 luni</small></div>
+          <div className="card stat"><div className="v">{short(spent12)}</div><small className="mu">ultimele 12 luni</small></div>
         </div>
         <div className="grid3" role="group" aria-label="Acțiuni rapide">
           <button className="g" onClick={() => onQuick('fuel')}>＋ {ev ? 'Încărcare' : 'Alimentare'}</button>
