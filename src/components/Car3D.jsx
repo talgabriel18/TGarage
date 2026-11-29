@@ -231,7 +231,7 @@ function Rig({focus, controls, stage}) {
   return null
 }
 
-export default function Car3D({car, parts, xray, focus, onPick, onMiss, stage, look}) {
+export default function Car3D({car, parts, xray, focus, onPick, onMiss, stage, look, active}) {
   const controls = useRef(), [url, setUrl] = useState(null)
   const lk = useMemo(() => look || parseLook(car.color), [look, car.color])
   useEffect(() => {
@@ -240,7 +240,7 @@ export default function Car3D({car, parts, xray, focus, onPick, onMiss, stage, l
     return () => { ok = false }
   }, [car.id, car.body, car.model_url])
   const proc = <Procedural body={car.body} look={lk} xray={xray} ev={car.powertrain === 'Electric'}/>
-  return <Canvas camera={{position: stage === 'garaj' ? [2.2, 1.9, 3] : [4, 3, 5.5], fov: stage === 'garaj' ? 58 : 45}} dpr={[1, 2]} onPointerMissed={() => onMiss && onMiss()}>
+  return <Canvas camera={{position: stage === 'garaj' ? [2.2, 1.9, 3] : [4, 3, 5.5], fov: stage === 'garaj' ? 58 : 45}} dpr={[1, 2]} frameloop={active === false ? 'never' : 'always'} onPointerMissed={() => onMiss && onMiss()}>
     <ambientLight intensity={.8}/><directionalLight position={[3, 5, 4]} intensity={1.1}/><Env/>
     <Suspense fallback={null}>{url ? <Boundary key={url} fallback={proc}><Glb url={url} body={car.body} look={lk} xray={xray}/></Boundary> : proc}</Suspense>
     <Internals body={car.body} powertrain={car.powertrain} xray={xray}/>
