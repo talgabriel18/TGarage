@@ -71,6 +71,7 @@ export default function App() {
   const bg = <div className="bg" style={{background: custom ? `linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),url(${img}) center/cover` : t.bg}}>
     {!custom && t.blobs && t.blobs.map((c, i) => <i key={i} className="blob" style={{background: c, left: ['-10%', '45%', '15%'][i], top: ['5%', '35%', '65%'][i], animationDelay: `${i * -7}s`}}/>)}</div>
   useEffect(() => { const el = document.documentElement; el.style.background = custom ? `linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),url(${img}) center/cover` : t.bg }, [custom, img, t])
+  useEffect(() => { window.scrollTo(0, 0) }, [tab])
   if (!ready) return <>{bg}<Splash/></>
   if (!s) return <MotionConfig reducedMotion={th.calm ? 'always' : 'never'}>{bg}<Auth/></MotionConfig>
   if (gate === 'check') return <>{bg}<Splash/></>
@@ -100,7 +101,7 @@ export default function App() {
   const readAll = () => setAk(c => ({...c, read: [...new Set([...c.read, ...alerts.map(a => a.id)])]}))
   const delAll = () => setAk(c => ({...c, del: [...new Set([...c.del, ...alerts.map(a => a.id)])]}))
   const props = {D, car, reload, setCar: setCarId, onEdit: setEdit, onService: id => { setPreset(id); setAdd(true) }, onQuick: k => { setQuick(k); setAdd(true) }, stage: th.stage || 'studio'}
-  const page = tab === 5 ? <Cont user={s.user} onTheme={() => setCfg(true)}/> : tab === 4 ? <News/> : tab === 0 || !car ? <Garage {...props}/> : [null, <Parts {...props}/>, <Consum {...props}/>, <Acte {...props}/>][tab]
+  const other = tab === 5 ? <Cont user={s.user} onTheme={() => setCfg(true)}/> : tab === 4 ? <News/> : tab > 0 ? (car ? [null, <Parts {...props}/>, <Consum {...props}/>, <Acte {...props}/>][tab] : <div className="card" style={{textAlign: 'center'}}><p className="mu" style={{marginTop: 0}}>Adaugă mai întâi o mașină în tab-ul Garaj.</p><button onClick={() => go(0)}>Mergi la Garaj</button></div>) : null
   const closeAdd = () => { setAdd(false); setEdit(null); setPreset(null); setQuick(null) }
   return <MotionConfig reducedMotion={th.calm ? 'always' : 'never'}>
     {bg}
@@ -108,7 +109,10 @@ export default function App() {
       <div style={{display: 'flex', gap: 8}}><motion.button className="icon" whileTap={{scale: .85}} onClick={() => setAl(true)} aria-label="Notificări">🔔{unread > 0 && <i className="badge">{unread}</i>}</motion.button><motion.button className="icon" whileTap={{scale: .85, rotate: 60}} onClick={() => setCfg(true)} aria-label="Setări">⚙️</motion.button></div></header>
     <main onTouchStart={swStart} onTouchMove={swMove} onTouchEnd={swEnd} onTouchCancel={swEnd} style={{touchAction: 'pan-y'}}>{err && <p style={{color: 'var(--ur)'}}>Eroare: {err}. Ai rulat schema.sql în Supabase?</p>}
       {tab === 0 && !nm && <NamePrompt/>}
-      <motion.div style={{x: px}}><AnimatePresence mode="wait" custom={dir} onExitComplete={() => window.scrollTo(0, 0)}><motion.div className="page" key={tab} custom={dir} variants={slide} initial="in" animate="mid" exit="out" transition={{type: 'spring', stiffness: 300, damping: 30}}>{page}</motion.div></AnimatePresence></motion.div></main>
+      <motion.div style={{x: px}}>
+        <div className="page keep" style={{display: tab === 0 ? 'block' : 'none', '--dx': `${dir * 24}px`}} aria-hidden={tab !== 0}><Garage {...props} active={tab === 0}/></div>
+        {tab !== 0 && <motion.div className="page" key={tab} initial={{opacity: 0, x: dir * 24}} animate={{opacity: 1, x: 0}} transition={{duration: .22, ease: 'easeOut'}}>{other}</motion.div>}
+      </motion.div></main>
     {car && tab < 4 && <motion.button className="fab" whileTap={{scale: .92}} initial={{scale: 0}} animate={{scale: 1}} onClick={() => setAdd(true)}>+ Adaugă</motion.button>}
     {(add || edit) && car && <AddSheet key={edit ? edit.row.id : 'new'} preset={preset} quick={quick} D={D} car={car} parts={parts} tab={tab} edit={edit} onClose={closeAdd} onSaved={async k => { closeAdd(); await reload(car.id); if (k === 'service' || k === 'fuel' || k === 'expense') setBurst(Date.now()) }} onKeep={async () => { await reload(car.id); setBurst(Date.now()) }}/>}
     {al && <Alerts list={alerts} read={ak.read} onRead={readA} onDel={delA} onReadAll={readAll} onDelAll={delAll} onClose={() => setAl(false)}/>}
