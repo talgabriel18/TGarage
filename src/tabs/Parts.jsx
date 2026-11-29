@@ -25,10 +25,10 @@ export default function Parts({D, car, reload, onEdit}) {
     {parts.length > 0 && <button className="g sm" style={{margin: '0 0 8px'}} onClick={delAllParts}>🗑 Șterge toate piesele</button>}
     <div className="chips">{cats.map(c => <button key={c} className={c === cat ? 'on' : 'g'} onClick={() => setCat(c)}>{c}</button>)}</div>
     <AnimatePresence mode="popLayout">{parts.filter(p => cat === 'Toate' || p.category === cat).map((p, i) =>
-      <motion.div layout key={p.id} className="card" initial={{opacity: 0, y: 18}} animate={{opacity: 1, y: 0}} exit={{opacity: 0}} transition={{delay: i * .05, type: 'spring', stiffness: 260, damping: 26}} whileTap={{scale: .98}}>
+      <motion.div layout key={p.id} className="card" initial={false} animate={{opacity: 1, y: 0}} exit={{opacity: 0}} transition={{type: 'spring', stiffness: 260, damping: 26}} whileTap={{scale: .98}}>
         <div className="row"><b>{p.name}</b><span style={{display: 'flex', gap: 8, alignItems: 'center'}}><span className="bd" style={{background: p.col}}>{Math.round(p.pct * 100)}%</span><button className="g sm" onClick={() => onEdit({kind: 'part', row: p})}>✎</button></span></div>
         <small className="mu">{p.category} · ultima: {dt(p.last_date)} la {ro(p.last_odo)} km</small>
-        <div className="bar"><motion.i initial={{width: 0}} animate={{width: `${p.pct * 100}%`}} transition={{duration: 1, ease: 'easeOut'}} style={{background: p.col}}/></div>
+        <div className="bar"><motion.i initial={false} animate={{width: `${p.pct * 100}%`}} transition={{duration: 1, ease: 'easeOut'}} style={{background: p.col}}/></div>
         <small><b>Estimare schimbare:</b> la ~{ro(Math.round(p.nextKm))} km{p.due ? <> sau în {lunaAn(p.due)}</> : null}</small><br/>
         {officialFor(car, p.name) ? <small>✔ Interval oficial: {ro(officialFor(car, p.name).km)} km / {durata(officialFor(car, p.name).luni)}{officialFor(car, p.name).sursa ? ` · ${officialFor(car, p.name).sursa}` : ''}</small> : <small className="mu">Interval orientativ din catalogul aplicației: {ro(p.life_km)} km / {durata(p.life_months)}. Poate conține greșeli.</small>}
         <br/><a className="mu" style={{fontSize: 13}} target="_blank" rel="noreferrer" href={`https://www.google.com/search?q=${encodeURIComponent(`${car.brand} ${car.model || ''} ${car.year || ''} ${p.name} interval înlocuire km`)}`}>🔎 Verifică pe internet</a></motion.div>)}</AnimatePresence>

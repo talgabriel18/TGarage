@@ -20,8 +20,8 @@ export default function News() {
     {err && <div className="card"><p className="mu" style={{margin: 0}}>{err}</p></div>}
     {!d && !err && <div className="card shimmer" style={{height: 130}}/>}
     {d && d.items.length === 0 && <div className="card"><p className="mu" style={{margin: 0}}>Nu sunt știri disponibile acum.</p></div>}
-    {d && d.items.map((x, i) => <motion.a key={x.link} className="card" initial={{opacity: 0, y: 10}} animate={{opacity: 1, y: 0}} transition={{delay: i * .04}} href={x.link} target="_blank" rel="noreferrer" style={{display: 'block', color: 'var(--tx)', textDecoration: 'none'}}>
-      <div className="row" style={{alignItems: 'flex-start', gap: 14}}><b style={{opacity: .45, minWidth: 18}}>{i + 1}</b><span style={{flex: 1}}><b style={{fontWeight: 650}}>{x.title}</b><br/><small className="mu">{x.source} · {ago(x.ts)}</small></span></div></motion.a>)}
+    {d && d.items.map((x, i) => <a key={x.link} className="card" href={x.link} target="_blank" rel="noreferrer" style={{display: 'block', color: 'var(--tx)', textDecoration: 'none'}}>
+      <div className="row" style={{alignItems: 'flex-start', gap: 14}}><b style={{opacity: .45, minWidth: 18}}>{i + 1}</b><span style={{flex: 1}}><b style={{fontWeight: 650}}>{x.title}</b><br/><small className="mu">{x.source} · {ago(x.ts)}</small></span></div></a>)}
     {d && <small className="mu" style={{display: 'block', margin: '4px 0 10px'}}>Titlurile aparțin publicațiilor; apasă ca să citești articolul. Surse active: {ok.join(', ') || 'niciuna'}{bad.length ? ` · fără răspuns: ${bad.join(', ')}` : ''}.</small>}
   </>
 }

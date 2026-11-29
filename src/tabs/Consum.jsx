@@ -57,12 +57,12 @@ export default function Consum({D, car, reload, onEdit}) {
             {bars.map(b => <div key={b.k} style={{flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-end'}}>
               <small style={{fontSize: 11, color: 'var(--mu)', marginBottom: 3}}>{b.t ? kfmt(b.t) : ''}</small>
               <div style={{width: '100%', display: 'flex', flexDirection: 'column-reverse', borderRadius: 8, overflow: 'hidden'}}>
-                {[[b.f, 'var(--ac)'], [b.s, '#f59e0b'], [b.e, '#a78bfa']].map(([v, c], i) => <motion.div key={i} initial={{height: 0}} animate={{height: v / bmax * 100}} transition={{duration: .6, delay: i * .08}} style={{background: c}}/>)}</div></div>)}</div></div>
+                {[[b.f, 'var(--ac)'], [b.s, '#f59e0b'], [b.e, '#a78bfa']].map(([v, c], i) => <motion.div key={i} initial={false} animate={{height: v / bmax * 100}} transition={{duration: .6, delay: i * .08}} style={{background: c}}/>)}</div></div>)}</div></div>
         <div style={{display: 'flex', gap: 8, marginTop: 6}}>{bars.map((b, i) => <small key={b.k} style={{flex: 1, textAlign: 'center', fontWeight: i === 5 ? 700 : 400, color: i === 5 ? 'var(--tx)' : 'var(--mu)'}}>{MN[+b.k.slice(5) - 1]}</small>)}</div>
         <div className="row" style={{marginTop: 10, flexWrap: 'wrap'}}><small><b style={{color: 'var(--ac)'}}>●</b> {ev ? 'Încărcare' : 'Combustibil'}</small><small><b style={{color: '#f59e0b'}}>●</b> Service</small><small><b style={{color: '#a78bfa'}}>●</b> Altele</small><small className="mu">linie punctată = media {ron(bavg)}/lună</small></div></>}</div>
     <div className="card"><b>💰 Cât te costă mașina</b>
       <p className="mu" style={{margin: '4px 0 10px', fontSize: 13}}>Aici se adună tot ce ai plătit pentru ea: {ev ? 'încărcare' : 'combustibil'}, service și alte cheltuieli.</p>
-      <div className="big"><Num v={grand} f={n => ron(n)}/></div>
+      <div className="big">{ron(grand)}</div>
       <small className="mu" style={{display: 'block', marginBottom: 12}}>total în {durata(Math.round(mo))}{kmR > 0 ? ` · ${ro(kmR)} km parcurși` : ''}</small>
       <div style={{display: 'flex', height: 10, borderRadius: 6, overflow: 'hidden', margin: '0 0 8px', background: 'var(--gbtn)'}}>{[[sumF, 'var(--ac)'], [sumS, '#f59e0b'], [sumE, '#a78bfa']].map(([v, c], i) => <i key={i} style={{width: `${grand ? v / grand * 100 : 0}%`, background: c}}/>)}</div>
       {[[ev ? 'Încărcare' : 'Combustibil', sumF, 'var(--ac)'], ['Service și piese', sumS, '#f59e0b'], ['Alte cheltuieli', sumE, '#a78bfa']].map(([n, v, c]) => <div key={n} className="row" style={{padding: '3px 0'}}><span><b style={{color: c}}>●</b> {n}</span><span>{ron(v)} <small className="mu">· {grand ? Math.round(v / grand * 100) : 0}%</small></span></div>)}</div>
