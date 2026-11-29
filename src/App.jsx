@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useRef, useState} from 'react'
+import {useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react'
 import {motion, AnimatePresence, MotionConfig, animate, useMotionValue} from 'framer-motion'
 import {supabase as sb} from './lib/supabase'
 import {useTheme} from './lib/theme'
@@ -71,7 +71,7 @@ export default function App() {
   const bg = <div className="bg" style={{background: custom ? `linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),url(${img}) center/cover` : t.bg}}>
     {!custom && t.blobs && t.blobs.map((c, i) => <i key={i} className="blob" style={{background: c, left: ['-10%', '45%', '15%'][i], top: ['5%', '35%', '65%'][i], animationDelay: `${i * -7}s`}}/>)}</div>
   useEffect(() => { const el = document.documentElement; el.style.background = custom ? `linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),url(${img}) center/cover` : t.bg }, [custom, img, t])
-  useEffect(() => { window.scrollTo(0, 0) }, [tab])
+  useLayoutEffect(() => { window.scrollTo(0, 0) }, [tab])
   if (!ready) return <>{bg}<Splash/></>
   if (!s) return <MotionConfig reducedMotion={th.calm ? 'always' : 'never'}>{bg}<Auth/></MotionConfig>
   if (gate === 'check') return <>{bg}<Splash/></>
