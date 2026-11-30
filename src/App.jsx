@@ -111,7 +111,7 @@ export default function App() {
       {tab === 0 && !nm && <NamePrompt/>}
       <motion.div style={{x: px}}>
         <div className="page keep" style={{display: tab === 0 ? 'block' : 'none', '--dx': `${dir * 24}px`}} aria-hidden={tab !== 0}><Garage {...props} active={tab === 0}/></div>
-        {tab !== 0 && <motion.div className="page" key={tab} initial={{opacity: 0, x: dir * 24}} animate={{opacity: 1, x: 0}} transition={{duration: .22, ease: 'easeOut'}}>{other}</motion.div>}
+        {tab !== 0 && <motion.div className="page" key={tab} initial={th.calm ? false : {opacity: 0, x: dir * 24}} animate={{opacity: 1, x: 0}} transition={{duration: .22, ease: 'easeOut'}}>{other}</motion.div>}
       </motion.div></main>
     {car && tab < 4 && <motion.button className="fab" whileTap={{scale: .92}} initial={{scale: 0}} animate={{scale: 1}} onClick={() => setAdd(true)}>+ Adaugă</motion.button>}
     {(add || edit) && car && <AddSheet key={edit ? edit.row.id : 'new'} preset={preset} quick={quick} D={D} car={car} parts={parts} tab={tab} edit={edit} onClose={closeAdd} onSaved={async k => { closeAdd(); await reload(car.id); if (k === 'service' || k === 'fuel' || k === 'expense') setBurst(Date.now()) }} onKeep={async () => { await reload(car.id); setBurst(Date.now()) }}/>}

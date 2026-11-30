@@ -1,4 +1,4 @@
-:root{--tx:#f2f4f8;--mu:#9aa3b8;--card:rgba(22,27,40,.62);--bd:rgba(255,255,255,.08);--gbtn:rgba(255,255,255,.1);--inp:rgba(0,0,0,.28);--sheet:rgba(18,22,34,.95);--ac:#6ea8ff;--ok:#10b981;--wa:#f59e0b;--ur:#ef4444;--r:22px}
+:root{--tx:#f2f4f8;--mu:#9aa3b8;--card:rgba(22,27,40,.82);--bd:rgba(255,255,255,.08);--gbtn:rgba(255,255,255,.1);--inp:rgba(0,0,0,.28);--sheet:rgba(18,22,34,.95);--ac:#6ea8ff;--ok:#10b981;--wa:#f59e0b;--ur:#ef4444;--r:22px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:#0a0c12}
 body{margin:0;color:var(--tx);font:15px/1.4 -apple-system,system-ui,'Segoe UI',sans-serif;padding:env(safe-area-inset-top) 0 120px;background:transparent;-webkit-font-smoothing:antialiased}
@@ -109,3 +109,6 @@ input,select,textarea{padding:14px}
 .stat{padding:10px 12px}
 .stat .v{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stat small{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v29: fara blur pe carduri si butoane din pagini (blur-ul sub o animatie de opacitate sclipeste pe iPhone) */
+.card,.stat,button.g,.btn.g{-webkit-backdrop-filter:none;backdrop-filter:none}
+.calm .page.keep{animation:none}
