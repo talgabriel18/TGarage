@@ -36,6 +36,7 @@ export default function App() {
   const [carId, setCarId0] = useState(() => { try { return localStorage.getItem('tgarage.car') } catch { return null } }), [tab, setTab] = useState(0), [add, setAdd] = useState(false), [edit, setEdit] = useState(null), [cfg, setCfg] = useState(false), [loaded, setLoaded] = useState(false), [gate, setGate] = useState('check'), [al, setAl] = useState(false), [toast, setToast] = useState(''), [dir, setDir] = useState(1), [burst, setBurst] = useState(0), [preset, setPreset] = useState(null), [quick, setQuick] = useState(null), [tour, setTour] = useState(() => { try { return !localStorage.getItem('tgarage.tour') } catch { return false } }), [err, setErr] = useState('')
   const {th, setTh, img, setImg, t} = useTheme(s && s.user)
   const touch = useRef(null)
+  const seen = useRef(new Set([0]))
   const px = useMotionValue(0)
   const [ak, setAk0] = useState(loadAk)
   const setAk = fn => setAk0(cur => { const n = fn(cur); try { localStorage.setItem(AK, JSON.stringify(n)) } catch {} return n })
@@ -101,7 +102,9 @@ export default function App() {
   const readAll = () => setAk(c => ({...c, read: [...new Set([...c.read, ...alerts.map(a => a.id)])]}))
   const delAll = () => setAk(c => ({...c, del: [...new Set([...c.del, ...alerts.map(a => a.id)])]}))
   const props = {D, car, reload, setCar: setCarId, onEdit: setEdit, onService: id => { setPreset(id); setAdd(true) }, onQuick: k => { setQuick(k); setAdd(true) }, stage: th.stage || 'studio'}
-  const other = tab === 5 ? <Cont user={s.user} onTheme={() => setCfg(true)}/> : tab === 4 ? <News/> : tab > 0 ? (car ? [null, <Parts {...props}/>, <Consum {...props}/>, <Acte {...props}/>][tab] : <div className="card" style={{textAlign: 'center'}}><p className="mu" style={{marginTop: 0}}>Adaugă mai întâi o mașină în tab-ul Garaj.</p><button onClick={() => go(0)}>Mergi la Garaj</button></div>) : null
+  const noCar = <div className="card" style={{textAlign: 'center'}}><p className="mu" style={{marginTop: 0}}>Adaugă mai întâi o mașină în tab-ul Garaj.</p><button onClick={() => go(0)}>Mergi la Garaj</button></div>
+  seen.current.add(tab)
+  const pages = [<Garage {...props} active={tab === 0}/>, car ? <Parts {...props}/> : noCar, car ? <Consum {...props}/> : noCar, car ? <Acte {...props}/> : noCar, <News/>, <Cont user={s.user} onTheme={() => setCfg(true)}/>]
   const closeAdd = () => { setAdd(false); setEdit(null); setPreset(null); setQuick(null) }
   return <MotionConfig reducedMotion={th.calm ? 'always' : 'never'}>
     {bg}
@@ -110,8 +113,7 @@ export default function App() {
     <main onTouchStart={swStart} onTouchMove={swMove} onTouchEnd={swEnd} onTouchCancel={swEnd} style={{touchAction: 'pan-y'}}>{err && <p style={{color: 'var(--ur)'}}>Eroare: {err}. Ai rulat schema.sql în Supabase?</p>}
       {tab === 0 && !nm && <NamePrompt/>}
       <motion.div style={{x: px}}>
-        <div className="page keep" style={{display: tab === 0 ? 'block' : 'none', '--dx': `${dir * 24}px`}} aria-hidden={tab !== 0}><Garage {...props} active={tab === 0}/></div>
-        {tab !== 0 && <motion.div className="page" key={tab} initial={th.calm ? false : {opacity: 0, x: dir * 24}} animate={{opacity: 1, x: 0}} transition={{duration: .22, ease: 'easeOut'}}>{other}</motion.div>}
+        {pages.map((pg, k) => seen.current.has(k) ? <div key={k} className="page keep" style={{display: tab === k ? 'block' : 'none', '--dx': `${dir * 24}px`}} aria-hidden={tab !== k}>{pg}</div> : null)}
       </motion.div></main>
     {car && tab < 4 && <motion.button className="fab" whileTap={{scale: .92}} initial={{scale: 0}} animate={{scale: 1}} onClick={() => setAdd(true)}>+ Adaugă</motion.button>}
     {(add || edit) && car && <AddSheet key={edit ? edit.row.id : 'new'} preset={preset} quick={quick} D={D} car={car} parts={parts} tab={tab} edit={edit} onClose={closeAdd} onSaved={async k => { closeAdd(); await reload(car.id); if (k === 'service' || k === 'fuel' || k === 'expense') setBurst(Date.now()) }} onKeep={async () => { await reload(car.id); setBurst(Date.now()) }}/>}
