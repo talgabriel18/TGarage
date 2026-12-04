@@ -5,4 +5,4 @@ export const TAGLINE = 'Garajul tău digital'
 // ---- De completat înainte de lansarea publică ----
 export const OPERATOR = '[Completează: numele operatorului, CUI/CNP, adresa]'
 export const SUPPORT_EMAIL = 'contact@exemplu.ro'
-export const VERSION = '26'
+export const VERSION = '27'

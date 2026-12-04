@@ -15,6 +15,8 @@ import MfaGate from './components/MfaGate'
 import NamePrompt from './components/NamePrompt'
 import Cont from './tabs/Cont'
 import News from './tabs/News'
+import LockScreen from './components/LockScreen'
+import {hasPin} from './lib/lock'
 import {useUrl} from './lib/media'
 import Alerts from './components/Alerts'
 import {computeAlerts} from './lib/alerts'
@@ -37,6 +39,8 @@ export default function App() {
   const {th, setTh, img, setImg, t} = useTheme(s && s.user)
   const touch = useRef(null)
   const seen = useRef(new Set([0]))
+  const [locked, setLocked] = useState(hasPin)
+  useEffect(() => { let h = 0; const f = () => { if (document.hidden) h = Date.now(); else if (h && hasPin() && Date.now() - h > 30000) setLocked(true) }; document.addEventListener('visibilitychange', f); return () => document.removeEventListener('visibilitychange', f) }, [])
   const px = useMotionValue(0)
   const [ak, setAk0] = useState(loadAk)
   const setAk = fn => setAk0(cur => { const n = fn(cur); try { localStorage.setItem(AK, JSON.stringify(n)) } catch {} return n })
@@ -74,6 +78,7 @@ export default function App() {
   useEffect(() => { const el = document.documentElement; el.style.background = custom ? `linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),url(${img}) center/cover` : t.bg }, [custom, img, t])
   useLayoutEffect(() => { window.scrollTo(0, 0) }, [tab])
   if (!ready) return <>{bg}<Splash/></>
+  if (s && locked) return <>{bg}<LockScreen onUnlock={() => setLocked(false)}/></>
   if (!s) return <MotionConfig reducedMotion={th.calm ? 'always' : 'never'}>{bg}<Auth/></MotionConfig>
   if (gate === 'check') return <>{bg}<Splash/></>
   if (gate === 'need') return <MotionConfig reducedMotion={th.calm ? 'always' : 'never'}>{bg}<MfaGate onDone={() => setGate('ok')}/></MotionConfig>
@@ -101,7 +106,7 @@ export default function App() {
   const delA = id => setAk(c => ({...c, del: [...c.del, id]}))
   const readAll = () => setAk(c => ({...c, read: [...new Set([...c.read, ...alerts.map(a => a.id)])]}))
   const delAll = () => setAk(c => ({...c, del: [...new Set([...c.del, ...alerts.map(a => a.id)])]}))
-  const props = {D, car, reload, setCar: setCarId, onEdit: setEdit, onService: id => { setPreset(id); setAdd(true) }, onQuick: k => { setQuick(k); setAdd(true) }, stage: th.stage || 'studio'}
+  const props = {D, car, reload, setCar: setCarId, onEdit: setEdit, onService: id => { setPreset(id); setAdd(true) }, onQuick: k => { setQuick(k); setAdd(true) }, stage: th.stage || 'studio', tips: alerts.filter(a => a.tip)}
   const noCar = <div className="card" style={{textAlign: 'center'}}><p className="mu" style={{marginTop: 0}}>Adaugă mai întâi o mașină în tab-ul Garaj.</p><button onClick={() => go(0)}>Mergi la Garaj</button></div>
   seen.current.add(tab)
   const pages = [<Garage {...props} active={tab === 0}/>, car ? <Parts {...props}/> : noCar, car ? <Consum {...props}/> : noCar, car ? <Acte {...props}/> : noCar, <News/>, <Cont user={s.user} onTheme={() => setCfg(true)}/>]
