@@ -26,6 +26,9 @@ Modul se schimba din Cont > Confidentialitate si date.
 ## Modele 3D
 `public/models/CITESTE.txt`. Pozitiile punctelor si rotatia modelelor: `src/data.js` (HOT_OVERRIDE, MODEL_CFG).
 
+## Premium
+Masina exemplu (din garajul gol), blocare cu PIN (doar pe dispozitiv), liste de verificare (ITP, drum lung), sfaturi (consum, cheltuieli, backup), evolutia pretului, tema Automat.
+
 ## Stiri
 Tab-ul Stiri cheama functia `api/news.js` (Vercel, cu cache 15 min), care citeste fluxuri RSS publice. Adresele fluxurilor romanesti din fisier NU sunt verificate: aplicatia arata ce surse au raspuns. Functioneaza doar pe Vercel (nu cu `npm run dev`).
 
