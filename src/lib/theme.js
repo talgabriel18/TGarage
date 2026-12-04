@@ -14,9 +14,17 @@ export const ACCENTS = ['#6ea8ff', '#a78bfa', '#ff8a3d', '#f472b6', '#2dd4bf', '
 const K = 'garaj3d.theme'
 const read = () => { try { return {id: 'noapte', acc: null, calm: (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches), ...JSON.parse(localStorage.getItem(K) || '{}')} } catch { return {id: 'noapte', acc: null, calm: false} } }
 
+function useLight() {
+  const q = typeof matchMedia !== 'undefined' ? matchMedia('(prefers-color-scheme: light)') : null
+  const [v, setV] = useState(q ? q.matches : false)
+  useEffect(() => { if (!q) return; const f = e => setV(e.matches); q.addEventListener('change', f); return () => q.removeEventListener('change', f) }, [])
+  return v
+}
+
 export function useTheme(user) {
   const [th, setT] = useState(read), [img, setI] = useState(() => { try { return localStorage.getItem(K + '.img') } catch { return null } })
-  const t = THEMES.find(x => x.id === th.id) || (th.id === 'custom' ? {...THEMES[0], id: 'custom', bg: THEMES[0].bg} : THEMES[0])
+  const light = useLight(), rid = th.id === 'auto' ? (light ? 'lumina' : 'noapte') : th.id
+  const t = THEMES.find(x => x.id === rid) || (th.id === 'custom' ? {...THEMES[0], id: 'custom', bg: THEMES[0].bg} : THEMES[0])
   useEffect(() => {
     const r = document.documentElement.style
     ;[['--tx', t.tx], ['--mu', t.mu], ['--card', t.card], ['--bd', t.bd], ['--gbtn', t.gbtn], ['--inp', t.inp], ['--sheet', t.sheet], ['--ac', th.acc || t.acc]].forEach(([k, v]) => r.setProperty(k, v))
