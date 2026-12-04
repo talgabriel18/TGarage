@@ -17,7 +17,7 @@ const store = {}
 globalThis.localStorage = {getItem: k => k in store ? store[k] : null, setItem: (k, v) => { store[k] = String(v) }, removeItem: k => { delete store[k] }}
 globalThis.sessionStorage = globalThis.localStorage
 const imp = f => import(pathToFileURL(join(tmp, 'src', f)).href)
-const [util, cat, data, csv, db, cars, intervals, legal] = await Promise.all(['lib/util.js', 'catalog.js', 'data.js', 'lib/csv.js', 'lib/localdb.js', 'carsdb.js', 'intervals.js', 'legal.js'].map(imp))
+const [util, cat, data, csv, db, cars, intervals, legal, alerts, lock, demo] = await Promise.all(['lib/util.js', 'catalog.js', 'data.js', 'lib/csv.js', 'lib/localdb.js', 'carsdb.js', 'intervals.js', 'legal.js', 'lib/alerts.js', 'lib/lock.js', 'lib/demo.js'].map(imp))
 
 let n = 0, bad = 0
 const t = async (name, fn) => { try { await fn(); n++; console.log('OK  ', name) } catch (e) { bad++; console.log('FAIL', name, '\n    ', e.message.split('\n')[0]) } }
@@ -78,6 +78,21 @@ await t('știri: top 10 din ziua curentă, fără dubluri, cu starea surselor', 
   assert.equal(out.items.length, 10); assert.ok(out.items.every(x => now - x.ts < 864e5)); assert.equal(new Set(out.items.map(x => x.title.toLowerCase())).size, 10)
   assert.ok(out.items.some(x => x.title === 'Stire A 1 & co')); assert.ok(out.items.every((x, i, a) => !i || a[i - 1].ts >= x.ts))
   assert.equal(out.sources.filter(s => s.ok).length, 2); assert.equal(out.sources.length, 4)
+})
+
+await t('PIN: setare, verificare, ștergere', async () => {
+  await lock.setPin('2468'); assert.ok(lock.hasPin()); assert.equal(lock.pinLen(), 4)
+  assert.equal(await lock.checkPin('2468'), true); assert.equal(await lock.checkPin('2469'), false)
+  assert.ok(!JSON.parse(localStorage.getItem('pv.pin')).h.includes('2468')); lock.clearPin(); assert.ok(!lock.hasPin())
+})
+await t('mașina exemplu + sfaturi (consum, backup, acte)', async () => {
+  const id = await demo.addDemo(db.local), sel = async tb => (await db.local.from(tb).select('*')).data
+  const D = {cars: (await sel('vehicles')).filter(x => x.id === id), parts: await sel('vehicle_parts'), logs: await sel('maintenance_logs'), fuel: await sel('fuel_logs'), docs: await sel('documents'), exp: await sel('expenses'), pdates: {}}
+  assert.equal(D.parts.filter(p => p.vehicle_id === id).length, 8); assert.equal(D.fuel.filter(p => p.vehicle_id === id).length, 6)
+  localStorage.setItem('tgarage.mode', 'local'); localStorage.removeItem('pv.backup')
+  let a = alerts.computeAlerts(D)
+  assert.ok(a.some(x => x.tip && x.title.startsWith('Consum mai mare')), 'sfat consum'); assert.ok(a.some(x => x.tip && x.title === 'Fă un backup'), 'sfat backup'); assert.ok(a.some(x => x.title.startsWith('ITP')), 'ITP')
+  localStorage.setItem('pv.backup', new Date().toISOString()); a = alerts.computeAlerts(D); assert.ok(!a.some(x => x.title === 'Fă un backup'))
 })
 
 console.log(`\n${n} teste trecute, ${bad} eșuate`)
