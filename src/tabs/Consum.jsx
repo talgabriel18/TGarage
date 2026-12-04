@@ -7,6 +7,7 @@ import {priceKeys, fuelKey, BRANDS, EVP} from '../data'
 import {Num} from '../components/YearReview'
 import TripCalc from '../components/TripCalc'
 import FindNear from '../components/FindNear'
+import Spark from '../components/Spark'
 const MN = ['ian', 'feb', 'mar', 'apr', 'mai', 'iun', 'iul', 'aug', 'sep', 'oct', 'noi', 'dec']
 const kfmt = v => v >= 1000 ? (v / 1000).toFixed(1).replace('.', ',') + 'k' : String(Math.round(v))
 
@@ -37,6 +38,7 @@ export default function Consum({D, car, reload, onEdit}) {
   logs.forEach(x => { const a = agg[x.date.slice(0, 7)]; if (a) a.s += Number(x.part_cost) + Number(x.labor_cost) })
   exps.forEach(x => { const a = agg[x.date.slice(0, 7)]; if (a) a.e += Number(x.amount) })
   const bars = keys.map(k => ({k, ...agg[k], t: agg[k].f + agg[k].s + agg[k].e})), bmax = Math.max(1, ...bars.map(b => b.t)), bavg = bars.reduce((s, b) => s + b.t, 0) / 6
+  const trend = [...fuel].filter(x => Number(x.price_per_unit) > 0 && x.unit === units[0]).sort((a, b) => a.date.localeCompare(b.date)).slice(-12).map(x => Number(x.price_per_unit))
   const ms = Object.entries(months).sort().slice(-6), mx = Math.max(1, ...ms.map(m => m[1]))
   const save = async (key, v) => { if (!(+v > 0)) return; await sb.from('prices').upsert({user_id: D.uid, key, price: +v, updated_at: new Date().toISOString()}, {onConflict: 'user_id,key'}); reload(car.id) }
   const old = k => D.pdates[k] && (Date.now() - new Date(D.pdates[k])) / 864e5 > 14
@@ -66,6 +68,7 @@ export default function Consum({D, car, reload, onEdit}) {
       <small className="mu" style={{display: 'block', marginBottom: 12}}>total în {durata(Math.round(mo))}{kmR > 0 ? ` · ${ro(kmR)} km parcurși` : ''}</small>
       <div style={{display: 'flex', height: 10, borderRadius: 6, overflow: 'hidden', margin: '0 0 8px', background: 'var(--gbtn)'}}>{[[sumF, 'var(--ac)'], [sumS, '#f59e0b'], [sumE, '#a78bfa']].map(([v, c], i) => <i key={i} style={{width: `${grand ? v / grand * 100 : 0}%`, background: c}}/>)}</div>
       {[[ev ? 'Încărcare' : 'Combustibil', sumF, 'var(--ac)'], ['Service și piese', sumS, '#f59e0b'], ['Alte cheltuieli', sumE, '#a78bfa']].map(([n, v, c]) => <div key={n} className="row" style={{padding: '3px 0'}}><span><b style={{color: c}}>●</b> {n}</span><span>{ron(v)} <small className="mu">· {grand ? Math.round(v / grand * 100) : 0}%</small></span></div>)}</div>
+    {trend.length >= 3 && <div className="card"><div className="row"><b>📈 Evoluția prețului</b><small className="mu">{trend[0].toFixed(2).replace('.', ',')} → {trend[trend.length - 1].toFixed(2).replace('.', ',')} RON/{units[0]}</small></div><Spark points={trend}/></div>}
     <div className="card"><b>Prețuri la Zi (RON)</b>
       {priceKeys(car.powertrain).map(k => <div key={k} className="row"><span>{k}<br/><small className="mu">{D.pdates[k] ? (old(k) ? '⚠ vechi: ' : 'actualizat ') + dt(D.pdates[k]) : 'valoare implicită'}</small></span>
         <input style={{width: 100}} type="number" step="0.01" defaultValue={D.prices[k]} key={D.prices[k]} onBlur={e => save(k, e.target.value)}/></div>)}</div>

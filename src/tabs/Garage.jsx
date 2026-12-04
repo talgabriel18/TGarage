@@ -10,6 +10,7 @@ import {hotFor} from '../catalog'
 import {posFor, sitesOf, parseLook, stringifyLook} from '../data'
 import LookPanel from '../components/LookPanel'
 import {APP} from '../brand'
+import {addDemo} from '../lib/demo'
 
 function Gauge({p, col}) {
   const r = 34, C = 2 * Math.PI * r
@@ -18,7 +19,7 @@ function Gauge({p, col}) {
     <text x="42" y="47" textAnchor="middle" fill="currentColor" fontSize="15" fontWeight="700">{Math.round(p * 100)}%</text></svg>
 }
 
-export default function Garage({D, car, setCar, reload, stage, onService, onQuick, active}) {
+export default function Garage({D, car, setCar, reload, stage, onService, onQuick, active, tips}) {
   const [xr, setXr] = useState(0), [pick, setPick] = useState(null), [site, setSite] = useState(null), [form, setForm] = useState(null), [insp, setInsp] = useState(null)
   const [panel, setPanel] = useState(null), [menu, setMenu] = useState(false), [lk, setLk] = useState(null)
   const [cm, setCm] = useState(() => { try { return localStorage.getItem('tgarage.cm') || 'zona' } catch { return 'zona' } })
@@ -105,13 +106,14 @@ export default function Garage({D, car, setCar, reload, stage, onService, onQuic
         <div className="grid3" style={{marginTop: 8}}><div><div className="big">{cnt('ok')}</div><small className="mu">în regulă</small></div><div><div className="big">{cnt('replaced')}</div><small className="mu">înlocuite</small></div><div><div className="big">{cnt('skip')}</div><small className="mu">sărite</small></div></div>
         <small className="mu" style={{display: 'block', marginTop: 8}}>„OK” doar notează că ai verificat piesa. Estimările nu se schimbă decât dacă o înlocuiești.</small>
         <div className="grid" style={{marginTop: 10}}><button className="g" onClick={startInsp}>Reia</button><button onClick={() => { setInsp(null); clear() }}>Închide</button></div></div>}
+      {!insp && tips && tips[0] && <div className="card" style={{display: 'flex', gap: 14, alignItems: 'flex-start'}}><span style={{fontSize: 26}}>{tips[0].icon}</span><span><b>{tips[0].title}</b><br/><small className="mu">{tips[0].text}</small></span></div>}
       <div className="card" style={{display: 'flex', alignItems: 'center', gap: 14}}>
         <Gauge p={avg} col={avg > .4 ? '#10b981' : avg > .15 ? '#f59e0b' : '#ef4444'}/>
         <div style={{flex: 1}}><div style={{fontWeight: 700}}>{rd[1]} {rd[0]}</div><small className="mu">Sănătate generală</small>
           <div className="big" style={{marginTop: 6}}><Num v={car.odometer}/> <small className="mu" style={{fontSize: 13, fontWeight: 400}}>km</small></div><small className="mu">{car.year || ''} {car.body} · {car.powertrain}</small></div></div>
       {(urgent.length > 0 || soon.length > 0) && <div className="card"><b>⚠️ De rezolvat curând</b>{urgent.map(p => <div key={p.id} className="row" style={{marginTop: 8}}><span>{p.name}</span><span className="bd" style={{background: p.col}}>{Math.round(p.pct * 100)}%</span></div>)}{soon.map(d => <div key={d.id} className="row" style={{marginTop: 8}}><span>{d.type}</span><span className="bd" style={{background: '#f59e0b'}}>{daysTo(d.expires_on) < 0 ? 'Expirat' : daysTo(d.expires_on) + ' zile'}</span></div>)}</div>}
       {img && <img src={img} alt="Poza mașinii" style={{width: '100%', borderRadius: 20, maxHeight: 220, objectFit: 'cover'}}/>}
-    </> : <div className="card" style={{textAlign: 'center'}}><div style={{fontSize: 56}}>🚘</div><h2>Bun venit în {APP}</h2><p className="mu">Adaugă prima ta mașină. Începe să scrii marca și restul se completează singur.</p><button className="w" onClick={() => setForm('new')}>＋ Adaugă mașina ta</button></div>}
+    </> : <div className="card" style={{textAlign: 'center'}}><div style={{fontSize: 56}}>🚘</div><h2>Bun venit în {APP}</h2><p className="mu">Adaugă prima ta mașină. Începe să scrii marca și restul se completează singur.</p><button className="w" onClick={() => setForm('new')}>＋ Adaugă mașina ta</button><button className="g w" style={{marginTop: 10}} onClick={async () => { try { reload(await addDemo(sb)) } catch (e) { alert(e.message) } }}>✨ Încearcă cu o mașină exemplu</button></div>}
     {menu && <><div className="bk" onClick={() => setMenu(false)}/><motion.div className="sheet" initial={{y: '100%'}} animate={{y: 0}} transition={{type: 'spring', stiffness: 260, damping: 28}}>
       <div className="row"><h2 style={{margin: 0}}>Mașina ta</h2><button className="g" aria-label="Închide" onClick={() => setMenu(false)}>✕</button></div>
       <div className="grid" style={{marginTop: 12}}><button onClick={() => { setMenu(false); setForm('new') }}>＋ Mașină nouă</button>{car && <button className="g" onClick={() => { setMenu(false); setForm('edit') }}>✎ Editează mașina</button>}</div></motion.div></>}

@@ -2,6 +2,7 @@ import {useEffect, useState} from 'react'
 import {supabase as sb} from '../lib/supabase'
 import {ro, ron, dt, daysTo, wear} from '../lib/util'
 import YearReview from '../components/YearReview'
+import Checklist from '../components/Checklist'
 import {buildReport} from '../lib/report'
 import {useUrl} from '../lib/media'
 import {exportCsv, templateCsv, parseCsv, mapFuel} from '../lib/csv'
@@ -19,7 +20,7 @@ function ics(docs, car, parts) {
 }
 
 export default function Acte({D, car, reload, onEdit}) {
-  const [rep, setRep] = useState(false), [msg, setMsg] = useState(''), [yr, setYr] = useState(false)
+  const [rep, setRep] = useState(false), [msg, setMsg] = useState(''), [yr, setYr] = useState(false), [chk, setChk] = useState(false)
   const docs = D.docs.filter(d => d.vehicle_id === car.id).sort((a, b) => a.expires_on.localeCompare(b.expires_on))
   const logs = D.logs.filter(l => l.vehicle_id === car.id).sort((a, b) => a.date.localeCompare(b.date))
   const cost = logs.reduce((s, l) => s + Number(l.part_cost) + Number(l.labor_cost), 0)
@@ -49,6 +50,7 @@ export default function Acte({D, car, reload, onEdit}) {
     } catch (x) { setMsg('Import eșuat: ' + x.message) }
   }
   const backup = () => {
+    try { localStorage.setItem('pv.backup', new Date().toISOString()) } catch {}
     const a = document.createElement('a')
     a.href = URL.createObjectURL(new Blob([JSON.stringify({v: 2, at: new Date().toISOString(), data: D.raw}, null, 1)], {type: 'application/json'}))
     a.download = `garaj3d-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click()
@@ -76,6 +78,7 @@ export default function Acte({D, car, reload, onEdit}) {
         <div className="row" style={{marginTop: 6}}><button className="g sm" onClick={() => onEdit({kind: 'doc', row: d})}>✎ Editează</button><button className="g sm" onClick={() => del(d.id)}>Șterge</button></div></div> })}
     <div className="grid" style={{margin: '10px 0'}}><button className="g" onClick={() => ics(docs, car, D.parts.filter(p => p.vehicle_id === car.id))}>📅 Calendar (acte + service)</button><button onClick={() => setRep(true)}>📄 Raport vânzare</button></div>
     <button className="w g" style={{marginBottom: 10}} onClick={() => setYr(true)}>🎉 Anul tău în cifre</button>
+    <div className="card"><b>✅ Liste de verificare</b><p className="mu" style={{margin: '4px 0 10px', fontSize: 13}}>Înainte de ITP sau de un drum lung, bifezi pas cu pas ce ai verificat.</p><button className="g w" onClick={() => setChk(true)}>Deschide listele</button></div>
     <div className="card"><b>📊 Excel (CSV)</b><p className="mu" style={{margin: '6px 0'}}>Exportă istoricul mașinii sau importă {ev ? 'încărcări' : 'alimentări'} din alte aplicații (Fuelio, Drivvo, Simply Auto) ori din Excel. Importul recunoaște coloane precum data, km, cantitate, preț, total.</p>
       <div className="grid"><button className="g" onClick={() => exportCsv(D, car)}>Exportă CSV</button><button className="g" onClick={() => document.getElementById('cf').click()}>Importă {ev ? 'încărcări' : 'alimentări'}</button></div>
       <button className="g sm" style={{marginTop: 8}} onClick={templateCsv}>Descarcă modelul CSV</button>
@@ -90,5 +93,6 @@ export default function Acte({D, car, reload, onEdit}) {
       <div className="grid"><button className="g" onClick={backup}>Exportă JSON</button><button className="g" onClick={() => document.getElementById('rf').click()}>Importă JSON</button></div>
       <input id="rf" type="file" accept=".json" hidden onChange={restore}/>{msg && <p className="mu">{msg}</p>}</div>
   {yr && <YearReview D={D} car={car} onClose={() => setYr(false)}/>}
+  {chk && <Checklist car={car} onClose={() => setChk(false)}/>}
   </>
 }
